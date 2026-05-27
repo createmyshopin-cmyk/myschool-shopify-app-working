@@ -1,0 +1,22 @@
+{
+  "name": "checkout-personalisation",
+  "private": true,
+  "license": "UNLICENSED",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "shopify": "npm exec -- shopify",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shopify/ui-extensions-react": "~2025.7.0",
+    "@shopify/ui-extensions": "~2025.7.0",
+    "react": "^18.0.0",
+    "react-reconciler": "0.29.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-reconciler": "0.28.9",
+    "typescript": "^5.0.4"
+  }
+}

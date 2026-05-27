@@ -1,0 +1,913 @@
+﻿/* ================================================================
+   TADA Customizer — storefront styles
+   ----------------------------------------------------------------
+   Self-contained palette. Does NOT inherit from the merchant theme.
+   Every selector is scoped to #tada-customizer-root (button on PDP)
+   or .tada-modal__overlay (modal injected into <body>) so we can
+   hard-reset typography, color, and button styles that themes
+   typically set globally on `button`, `input`, etc.
+   ================================================================ */
+
+/* ---- design tokens ---- */
+:root {
+  --tada-accent:        #F0552D;             /* brand orange */
+  --tada-accent-dark:   #D3431F;             /* hover/active darker */
+  --tada-accent-soft:   rgba(240, 85, 45, .12);
+  --tada-ink:           #1C1430;             /* headings, body */
+  --tada-text:          #2A2240;             /* default text */
+  --tada-muted:         #6B6776;             /* secondary text */
+  --tada-line:          #E6E3EC;             /* dividers / input borders */
+  --tada-line-strong:   #CBC5D6;             /* hover input border */
+  --tada-surface:       #F6F4FB;             /* panel bg */
+  --tada-surface-2:     #ECE7F4;             /* hover surface */
+  --tada-bg:            #FFFFFF;
+  --tada-overlay:       rgba(20, 12, 40, .55);
+  --tada-success:       #2FBF71;
+  --tada-danger:        #E2574C;
+  --tada-danger-soft:   #FFE3DF;
+  --tada-radius:        14px;
+  --tada-radius-lg:     22px;
+  --tada-shadow-cta:        0 6px 16px rgba(240, 85, 45, .28);
+  --tada-shadow-cta-hover:  0 10px 24px rgba(240, 85, 45, .35);
+  --tada-shadow-modal:      0 30px 80px rgba(0, 0, 0, .30);
+  --tada-focus-ring:        0 0 0 3px rgba(240, 85, 45, .35);
+  --tada-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---- root reset (PDP block + modal) ---------------------------- */
+#tada-customizer-root,
+#tada-customizer-root *,
+.tada-modal__overlay,
+.tada-modal__overlay * {
+  box-sizing: border-box;
+}
+#tada-customizer-root,
+.tada-modal__overlay {
+  font-family: var(--tada-font);
+  color: var(--tada-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Defensive button reset. Themes routinely declare `button { background: ... }`
+   with high specificity (e.g. body button.btn-primary). We strip every
+   inherited paint so our classes own the look. */
+#tada-customizer-root button,
+.tada-modal__overlay button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  text-shadow: none;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+/* ---- PDP CTA --------------------------------------------------- */
+#tada-customizer-root .tada-cust__cta {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--tada-accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 0;
+  border-radius: var(--tada-radius);
+  padding: 14px 20px;
+  font-size: 15px; font-weight: 800; letter-spacing: .3px;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: var(--tada-shadow-cta);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+#tada-customizer-root .tada-cust__cta:hover {
+  background: var(--tada-accent-dark) !important;
+  box-shadow: var(--tada-shadow-cta-hover);
+  transform: translateY(-1px);
+}
+#tada-customizer-root .tada-cust__cta:active {
+  transform: translateY(0);
+  box-shadow: var(--tada-shadow-cta);
+}
+#tada-customizer-root .tada-cust__cta:focus-visible {
+  outline: none;
+  box-shadow: var(--tada-shadow-cta), var(--tada-focus-ring);
+}
+#tada-customizer-root .tada-cust__cta svg { stroke: #fff; }
+
+/* Responsive CTA */
+@media (max-width: 480px) {
+  #tada-customizer-root .tada-cust__cta {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+}
+
+#tada-customizer-root .tada-cust__trust {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--tada-muted);
+  font-size: 12px; font-weight: 600;
+}
+
+/* ---- PDP Theme Strip (Horizontal Scroll + Chip Styling) --------- */
+.tada-cust__themes {
+  margin-bottom: 14px;
+  width: 100%;
+}
+.tada-cust__themes-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tada-ink);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.1px;
+}
+.tada-cust__strip-wrap {
+  position: relative;
+  margin-bottom: 12px;
+  width: 100%;
+  overflow: visible; /* allow popup + close button to render above the strip */
+}
+.tada-cust__strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 2px 6px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.tada-cust__strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Theme Chip rounded style matching 2nd screenshot mockup */
+#tada-customizer-root .tada-cust__chip {
+  flex: 0 0 auto;
+  width: 72px;
+  background: #f0f9ff !important;
+  border: 1px solid #e0f2fe;
+  border-radius: 10px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+#tada-customizer-root .tada-cust__chip:hover {
+  transform: translateY(-2px);
+  border-color: #bae6fd;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.08);
+}
+#tada-customizer-root .tada-cust__chip.is-active,
+#tada-customizer-root .tada-cust__chip.is-selected {
+  border-color: var(--tada-accent);
+  background: #fff !important;
+  box-shadow: 0 0 0 1px var(--tada-accent), 0 4px 10px rgba(240, 85, 45, 0.12);
+}
+#tada-customizer-root .tada-cust__chip img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+#tada-customizer-root .tada-cust__chip-label {
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0369a1;
+  letter-spacing: 0.4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+#tada-customizer-root .tada-cust__chip.is-active .tada-cust__chip-label,
+#tada-customizer-root .tada-cust__chip.is-selected .tada-cust__chip-label {
+  color: var(--tada-accent);
+}
+
+/* Responsive chip sizing */
+@media (max-width: 480px) {
+  #tada-customizer-root .tada-cust__chip {
+    width: 60px;
+    border-radius: 8px;
+    padding: 4px;
+    gap: 3px;
+  }
+  #tada-customizer-root .tada-cust__chip-label {
+    font-size: 7px;
+  }
+}
+@media (min-width: 1024px) {
+  #tada-customizer-root .tada-cust__chip {
+    width: 80px;
+  }
+}
+
+/* PDP popup removed */
+
+/* ---- modal scaffolding ---------------------------------------- */
+.tada-modal__overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  background: var(--tada-overlay);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+.tada-modal__overlay.is-open { display: flex; }
+
+.tada-modal {
+  background: var(--tada-bg);
+  border-radius: var(--tada-radius-lg);
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px 20px 18px;
+  box-shadow: var(--tada-shadow-modal);
+  font-family: var(--tada-font);
+  color: var(--tada-ink);
+  position: relative;
+}
+
+/* Tablet */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .tada-modal {
+    max-width: 440px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .tada-modal {
+    max-width: 460px;
+  }
+}
+
+/* Mobile: centered, never overflows viewport */
+@media (max-width: 599px) {
+  .tada-modal__overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .tada-modal {
+    width: 100%;
+    max-width: calc(100vw - 32px);
+    max-height: 90vh;
+    border-radius: var(--tada-radius-lg);
+    padding: 16px 16px 18px;
+    margin: 0 auto;
+  }
+}
+
+.tada-modal__head {
+  display: flex; align-items: center; gap: 8px;
+  margin: -2px -2px 10px -2px;
+}
+
+.tada-modal__x,
+.tada-modal__back {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #F1EEF6 !important;
+  background-image: none !important;
+  color: var(--tada-ink) !important;
+  font-size: 16px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.tada-modal__x:hover,
+.tada-modal__back:hover { background: #E6E1EF !important; }
+.tada-modal__x:active,
+.tada-modal__back:active { transform: scale(.96); }
+.tada-modal__x:focus-visible,
+.tada-modal__back:focus-visible { outline: none; box-shadow: var(--tada-focus-ring); }
+.tada-modal__x { position: absolute; top: 16px; right: 16px; }
+.tada-modal__back { background: transparent !important; }
+.tada-modal__back:hover { background: #F1EEF6 !important; }
+
+.tada-modal__title {
+  font-size: 17px; font-weight: 800;
+  text-align: center;
+  margin: 2px 0 12px;
+  color: var(--tada-ink);
+  line-height: 1.3;
+  padding: 0 36px;
+}
+.tada-modal__title span { color: var(--tada-ink); }
+.tada-modal__title--row {
+  flex: 1; text-align: left; font-size: 16px; margin: 0; padding: 0;
+}
+
+/* ---- buttons --------------------------------------------------- */
+.tada-modal__overlay .tada-btn {
+  width: 100%;
+  border: 0;
+  border-radius: var(--tada-radius);
+  padding: 12px 16px;
+  font-size: 14px; font-weight: 800;
+  cursor: pointer;
+  margin-top: 10px;
+  line-height: 1.2;
+  text-transform: none;
+  transition: background-color .15s ease, color .15s ease,
+              box-shadow .15s ease, transform .15s ease;
+}
+.tada-modal__overlay .tada-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--tada-focus-ring);
+}
+.tada-modal__overlay .tada-btn:active { transform: translateY(1px); }
+
+.tada-modal__overlay .tada-btn--primary {
+  background: var(--tada-accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+  letter-spacing: .3px;
+  box-shadow: var(--tada-shadow-cta);
+}
+.tada-modal__overlay .tada-btn--primary:hover {
+  background: var(--tada-accent-dark) !important;
+  box-shadow: var(--tada-shadow-cta-hover);
+}
+.tada-modal__overlay .tada-btn--primary:focus-visible {
+  box-shadow: var(--tada-shadow-cta), var(--tada-focus-ring);
+}
+.tada-modal__overlay .tada-btn--primary:disabled {
+  opacity: .55; cursor: default; transform: none;
+  box-shadow: none;
+}
+
+.tada-modal__overlay .tada-btn--secondary {
+  background: #F1EEF6 !important;
+  background-image: none !important;
+  color: var(--tada-ink) !important;
+  font-weight: 700;
+}
+.tada-modal__overlay .tada-btn--secondary:hover {
+  background: #E6E1EF !important;
+}
+
+.tada-modal__overlay .tada-btn--link {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--tada-muted) !important;
+  font-weight: 700;
+  padding: 12px;
+  text-decoration: none;
+}
+.tada-modal__overlay .tada-btn--link:hover {
+  color: var(--tada-ink) !important;
+  background: var(--tada-surface) !important;
+}
+
+/* ---- error banner --------------------------------------------- */
+.tada-error {
+  background: var(--tada-danger-soft);
+  color: #8A1C0A;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin: 8px 0;
+  line-height: 1.4;
+}
+.tada-field--error input { border-color: var(--tada-danger) !important; }
+.tada-field__err { color: var(--tada-danger); font-size: 12px; margin-top: 4px; }
+
+/* ---- How It Works --------------------------------------------- */
+.tada-how { list-style: none; margin: 0 0 8px; padding: 0; }
+.tada-how li {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 14px; color: var(--tada-text);
+  padding: 9px 4px; line-height: 1.45;
+  border-bottom: 1px solid var(--tada-line);
+}
+.tada-how li:last-child { border-bottom: none; }
+.tada-how__ico { font-size: 18px; flex: none; margin-top: 1px; }
+
+/* ---- Photo Tips ----------------------------------------------- */
+.tada-tips {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin: 6px 0 4px;
+}
+.tada-tip { margin: 0; text-align: center; position: relative; }
+.tada-tip__ph {
+  width: 100%; aspect-ratio: 4/3;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #E8EEFC, #DFE7FB);
+}
+.tada-tip--bad .tada-tip__ph {
+  background: linear-gradient(135deg, #F3E3E3, #EFD9D9);
+}
+.tada-tip__mark {
+  position: absolute; top: 6px; right: 6px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  color: #fff; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+.tada-tip--good .tada-tip__mark { background: var(--tada-success); }
+.tada-tip--bad  .tada-tip__mark { background: var(--tada-danger); }
+.tada-tip figcaption {
+  font-size: 11px; color: var(--tada-muted);
+  margin-top: 5px; line-height: 1.3;
+}
+
+/* ---- Enter Details -------------------------------------------- */
+.tada-photo-slot {
+  position: relative;
+  width: 100px; height: 100px;
+  border-radius: 12px;
+  background: var(--tada-surface);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  margin-bottom: 14px;
+  border: 1px dashed var(--tada-line);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.tada-photo-slot:hover { border-color: var(--tada-accent); }
+.tada-photo-slot.has-photo { border-style: solid; border-color: var(--tada-line); }
+.tada-photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+.tada-photo-slot__hint { color: var(--tada-muted); font-size: 13px; font-weight: 600; }
+.tada-photo-slot__edit {
+  position: absolute; top: 8px; right: 8px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #fff !important;
+  color: var(--tada-ink) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+.tada-photo-slot__edit:hover {
+  background: var(--tada-accent) !important;
+  color: #fff !important;
+  transform: scale(1.05);
+}
+.tada-photo-slot__edit:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18), var(--tada-focus-ring);
+}
+
+.tada-details__label {
+  font-weight: 800; font-size: 16px;
+  margin: 4px 0 10px;
+  color: var(--tada-ink);
+}
+
+.tada-chips {
+  display: flex; gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+.tada-modal__overlay .tada-chip {
+  flex: none;
+  width: 80px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--tada-surface) !important;
+  padding: 5px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .15s ease, background-color .15s ease,
+              transform .15s ease, box-shadow .15s ease;
+}
+.tada-modal__overlay .tada-chip:hover {
+  background: var(--tada-surface-2) !important;
+}
+.tada-modal__overlay .tada-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--tada-focus-ring);
+}
+.tada-modal__overlay .tada-chip.is-selected {
+  border-color: var(--tada-accent);
+  background: #fff !important;
+  box-shadow: 0 0 0 1px var(--tada-accent),
+              0 4px 12px rgba(240, 85, 45, .18);
+  transform: translateY(-1px);
+}
+.tada-modal__overlay .tada-chip:disabled {
+  opacity: .45; cursor: not-allowed;
+}
+.tada-modal__overlay .tada-chip:disabled:hover {
+  background: var(--tada-surface) !important;
+}
+.tada-modal__overlay .tada-chip img {
+  width: 100%;
+  border-radius: 7px;
+  display: block;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+}
+.tada-modal__overlay .tada-chip span {
+  display: block; margin-top: 5px;
+  font-size: 9px; text-transform: uppercase;
+  color: var(--tada-muted);
+  letter-spacing: .4px; font-weight: 700;
+}
+.tada-modal__overlay .tada-chip.is-selected span { color: var(--tada-ink); }
+
+/* Responsive modal chips */
+@media (max-width: 480px) {
+  .tada-modal__overlay .tada-chip {
+    width: 68px;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .tada-modal__overlay .tada-chip span {
+    font-size: 8px;
+  }
+}
+
+/* ---- form fields ---------------------------------------------- */
+.tada-field { margin-bottom: 14px; }
+.tada-field label {
+  display: block;
+  font-size: 13px;
+  color: var(--tada-ink);
+  margin-bottom: 6px;
+  font-weight: 700;
+  letter-spacing: .1px;
+}
+.tada-field__req { color: var(--tada-accent); margin-left: 2px; font-weight: 800; }
+.tada-field__opt {
+  font-size: 11px;
+  color: var(--tada-muted);
+  font-weight: 600;
+  margin-left: 4px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.tada-modal__overlay .tada-field input {
+  width: 100%; box-sizing: border-box;
+  padding: 11px 14px;
+  border: 1px solid var(--tada-line);
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: var(--tada-font);
+  color: var(--tada-ink);
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.tada-modal__overlay .tada-field input::placeholder { color: #A8A3B3; }
+.tada-modal__overlay .tada-field input:hover { border-color: var(--tada-line-strong); }
+.tada-modal__overlay .tada-field input:focus {
+  outline: none;
+  border-color: var(--tada-accent);
+  box-shadow: var(--tada-focus-ring);
+}
+
+.tada-modal__overlay .tada-field--name input {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 13px 14px;
+}
+.tada-field__row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--tada-muted);
+  line-height: 1.3;
+}
+.tada-field__hint  { font-weight: 500; }
+.tada-field__count {
+  font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--tada-muted);
+}
+
+/* Validation error tone for the field as a whole. */
+.tada-modal__overlay .tada-field--error input {
+  border-color: var(--tada-danger) !important;
+  box-shadow: 0 0 0 3px rgba(226, 87, 76, .18);
+}
+.tada-modal__overlay .tada-field--error label { color: var(--tada-danger); }
+
+.tada-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tada-fineprint {
+  text-align: center; font-size: 12px;
+  color: var(--tada-muted); margin-top: 12px;
+}
+
+/* ---- Preview -------------------------------------------------- */
+.tada-preview {
+  display: flex; flex-direction: column;
+  align-items: stretch; gap: 10px;
+  margin: 6px 0;
+}
+.tada-preview__stage {
+  position: relative;
+  background: var(--tada-surface);
+  border-radius: 12px;
+  border: 1px solid var(--tada-line);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  width: 100%;
+  line-height: 0; /* removes inline gap below canvas */
+}
+#tada-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  /* Ensure canvas scales down to fit container, never overflows */
+  box-sizing: border-box;
+}
+
+/* Responsive canvas — scale down on mobile, allow more room on larger screens */
+@media (max-width: 599px) {
+  #tada-canvas {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.tada-preview__counter {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(28, 20, 48, .72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: .3px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Thumbnails strip — shown only when 2+ themes are selected. */
+.tada-thumbs {
+  display: flex; align-items: center; gap: 6px;
+  padding: 2px;
+}
+.tada-thumbs__track {
+  flex: 1;
+  display: flex; gap: 6px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 3px 2px;
+}
+.tada-thumbs__track::-webkit-scrollbar { height: 3px; }
+.tada-thumbs__track::-webkit-scrollbar-thumb {
+  background: var(--tada-line); border-radius: 4px;
+}
+
+.tada-modal__overlay .tada-thumb {
+  flex: none;
+  width: 52px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #fff !important;
+  background-image: none !important;
+  padding: 3px;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.tada-modal__overlay .tada-thumb img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+}
+.tada-modal__overlay .tada-thumb span {
+  display: block;
+  margin-top: 3px;
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  color: var(--tada-muted);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tada-modal__overlay .tada-thumb:hover { border-color: var(--tada-line-strong); }
+.tada-modal__overlay .tada-thumb:focus-visible {
+  outline: none;
+  box-shadow: var(--tada-focus-ring);
+}
+.tada-modal__overlay .tada-thumb.is-active {
+  border-color: var(--tada-accent);
+  box-shadow: 0 0 0 1px var(--tada-accent),
+              0 3px 8px rgba(240, 85, 45, .22);
+  transform: translateY(-1px);
+}
+.tada-modal__overlay .tada-thumb.is-active span { color: var(--tada-ink); }
+
+.tada-modal__overlay .tada-thumbs__nav {
+  flex: none;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #F1EEF6 !important;
+  background-image: none !important;
+  color: var(--tada-ink) !important;
+  font-size: 16px; font-weight: 700;
+  line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.tada-modal__overlay .tada-thumbs__nav:hover {
+  background: #E6E1EF !important;
+}
+.tada-modal__overlay .tada-thumbs__nav:active { transform: scale(.94); }
+.tada-modal__overlay .tada-thumbs__nav:focus-visible {
+  outline: none;
+  box-shadow: var(--tada-focus-ring);
+}
+
+/* Hide nav buttons on small screens — swipe gesture handles it. */
+@media (max-width: 480px) {
+  .tada-modal__overlay .tada-thumbs__nav { display: none; }
+}
+
+/* Summary card under the canvas */
+.tada-preview__card {
+  background: var(--tada-surface);
+  border: 1px solid var(--tada-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.tada-preview__name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tada-accent);
+  letter-spacing: .1px;
+  line-height: 1.2;
+  word-break: break-word;
+}
+.tada-preview__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 6px 12px;
+  margin: 7px 0 0;
+}
+.tada-preview__list > div { display: flex; flex-direction: column; }
+.tada-preview__list dt {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--tada-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.tada-preview__list dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tada-ink);
+  word-break: break-word;
+}
+
+/* mobile bottom sheet handled in modal scaffolding above */
+
+/* ---- Glassmorphic Premium AI Loading Overlay ---- */
+.tada-loader-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tada-radius-lg);
+  animation: tadaFadeIn 0.3s ease;
+  padding: 24px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.tada-loader-spinner-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+}
+
+.tada-loader-ring {
+  box-sizing: border-box;
+  display: block;
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  animation: tada-spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  border-top-color: var(--tada-accent);
+}
+.tada-loader-ring:nth-child(1) { animation-delay: -0.45s; }
+.tada-loader-ring:nth-child(2) { animation-delay: -0.3s; }
+.tada-loader-ring:nth-child(3) { animation-delay: -0.15s; }
+
+.tada-loader-sparkles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  animation: tada-pulse 1.5s ease-in-out infinite alternate;
+}
+
+.tada-loader-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--tada-ink);
+  margin: 0 0 8px 0;
+}
+
+.tada-loader-subtitle {
+  font-size: 13px;
+  color: var(--tada-muted);
+  margin: 0;
+  max-width: 260px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+@keyframes tada-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes tada-pulse {
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+}
+
+@keyframes tadaFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- AI background-polling indicator (non-blocking, sits on canvas stage) ---- */
+.tada-ai-polling-overlay {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  animation: tadaFadeIn 0.3s ease;
+}
+
+.tada-ai-polling-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(28, 20, 48, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 6px 14px 6px 10px;
+  white-space: nowrap;
+}
+
+.tada-ai-polling-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.01em;
+}
+
+/* ---- AI pending state: canvas pulses while waiting for generation ---- */
+.tada-preview__stage.tada-ai-pending #tada-canvas {
+  animation: tada-canvas-pulse 2s ease-in-out infinite;
+}
+
+@keyframes tada-canvas-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.7; }
+}
+
+/* Small spinner variant for the polling badge */
+.tada-loader-ring--sm {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  border-top-color: var(--tada-accent);
+  animation: tada-spin 0.9s linear infinite;
+  flex-shrink: 0;
+}

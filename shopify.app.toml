@@ -1,0 +1,43 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "bc29ea62847f6bdd64ce6437f19a5e90"
+name = "tada"
+application_url = "https://example.com"
+embedded = true
+
+[access_scopes]
+# write_files: upload customer photos to Shopify Files
+# read_products / read_orders: inspect the product the customer is on and join orders
+# back to a Personalisation via line item properties.
+scopes = "write_files,read_products,read_orders"
+
+[app_proxy]
+# Storefront widget calls /apps/customizer/* same-origin (Shopify-signed) which
+# Shopify forwards to <app>/proxy/*. Our app exposes /proxy/config and
+# /proxy/submit (see app/routes/proxy.*.tsx). The CLI rewrites `url` on dev.
+url = "https://example.com/proxy"
+subpath = "customizer"
+prefix = "apps"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  # When a customer checks out, find each line item with a `_token` property and
+  # stamp the matching Personalisation row with the order GID.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
+
+[build]
+automatically_update_urls_on_dev = true

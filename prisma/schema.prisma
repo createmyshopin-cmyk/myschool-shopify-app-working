@@ -1,0 +1,107 @@
+// TADA Customizer — Prisma schema.
+//
+// We split Neon's connection strings: `DATABASE_URL` is the *pooled* (PgBouncer,
+// host has `-pooler`) endpoint used at runtime by serverless workers, and
+// `DIRECT_URL` is the direct endpoint used by `prisma migrate` because Neon's
+// pooler does not support the introspective queries Prisma runs during
+// migrations. Both must be set; see `.env.example`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ----- Shopify session storage (do not remove fields; the
+// `@shopify/shopify-app-session-storage-prisma` adapter expects them all). -----
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+
+  @@index([shop])
+}
+
+// ----- Per-shop configuration set in the Polaris admin. One row per shop. -----
+model ShopConfig {
+  id              String           @id @default(cuid())
+  shop            String           @unique
+  // `themes` is JSON: [{ key, label, imageUrl, enabled }]. We store it as a
+  // single column so merchants can add/remove rows without schema changes.
+  themes          Json
+  bundles         Json?            // [{ key, label, themes, maxThemes, showHowItWorks, showPhotoTips, requirePhoto, buttonLabel, nameLabel }]
+  maxThemes       Int              @default(4)
+  showHowItWorks  Boolean          @default(true)
+  showPhotoTips   Boolean          @default(true)
+  requirePhoto    Boolean          @default(false)
+  buttonLabel     String           @default("PLACE YOUR ORDER")
+  nameLabel       String           @default("Name")
+  kieApiKey       String?
+  aiEnabled       Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  personalisations Personalisation[]
+}
+
+// ----- One row per customer submission from the storefront widget. -----
+model Personalisation {
+  id            String      @id @default(cuid())
+  shop          String
+  shopConfigId  String
+  shopConfig    ShopConfig  @relation(fields: [shopConfigId], references: [id], onDelete: Cascade)
+  productId     String
+  variantId     String
+  photoUrl      String
+  photoFileId   String      // Shopify File GID (e.g. gid://shopify/MediaImage/123)
+  themeKey      String
+  bundleKey     String?     // The key of the bundle/category selected (e.g. "bottle")
+  childName     String
+  school        String?
+  standard      String?
+  rollNo        String?
+  orderId       String?     // gid://shopify/Order/<id>, set by the orders/create webhook
+  // `token` is a cuid we mint on every submission and embed in the cart line
+  // item as the hidden `_token` property. The orders/create webhook reads it
+  // back and stamps `orderId` here. Underscore-prefixed properties do not
+  // surface to customers in the cart UI.
+  token         String      @unique @default(cuid())
+  createdAt     DateTime    @default(now())
+  aiJob         AiJob?
+
+  @@index([shop, productId])
+  @@index([shop, orderId])
+}
+
+// ----- Tracks async KIE.ai image generation jobs. One row per Personalisation. -----
+model AiJob {
+  id                String          @id @default(cuid())
+  personalisationId String          @unique
+  personalisation   Personalisation @relation(fields: [personalisationId], references: [id], onDelete: Cascade)
+  taskId            String?         // KIE.ai task identifier, set after createTask succeeds
+  status            String          @default("pending") // "pending" | "processing" | "success" | "failed"
+  resultUrl         String?         // Final Shopify Files CDN URL of the generated image
+  error             String?         // Error message when status is "failed"
+  retryCount        Int             @default(0)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([taskId])
+}

@@ -1,0 +1,125 @@
+{%- comment -%}
+  TADA Customizer — product page app block.
+
+  Merchant drags this onto the product template in the theme editor. It renders
+  the "Place your order" button and bootstraps the customizer modal. The actual
+  multi-step UI (How It Works -> Photo Tips -> Upload -> Details -> Preview) is
+  built by customizer.js, which talks to the app via the App Proxy at
+  /apps/customizer/*.
+
+  Everything the JS needs is passed via data- attributes so we never hardcode
+  shop/product IDs in JS.
+{%- endcomment -%}
+
+{%- assign default_heading = 'Choose Upto {n} Theme' -%}
+<div
+  id="tada-customizer-root"
+  data-product-id="{{ product.id }}"
+  data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+  data-product-handle="{{ product.handle }}"
+  data-proxy-base="/apps/customizer"
+  data-button-label="{{ block.settings.button_label | escape }}"
+  data-cart-redirect="{{ block.settings.cart_redirect }}"
+  data-themes-heading="{{ block.settings.themes_heading | default: default_heading | escape }}"
+  data-bundle-key="{{ block.settings.bundle_key | default: 'name-slip' | escape }}"
+  {{ block.shopify_attributes }}
+>
+  {%- comment -%}
+    PDP theme strip + popup preview. Hidden until customizer.js fetches the
+    shop's enabled themes via /apps/customizer/config. The popup is rendered
+    inline (not in <body>) so it can anchor a CSS tail to the clicked thumb.
+  {%- endcomment -%}
+  <div class="tada-cust__themes" id="tada-pdp-themes" hidden>
+    <h3 class="tada-cust__themes-title" data-themes-title>Choose Upto 4 Theme</h3>
+    <div class="tada-cust__strip-wrap">
+      <div class="tada-cust__strip" data-themes-strip role="list"></div>
+      <div
+        class="tada-cust__popup"
+        data-themes-popup
+        role="dialog"
+        aria-label="Theme preview"
+        hidden
+      >
+        <button
+          type="button"
+          class="tada-cust__popup-close"
+          data-popup-close
+          aria-label="Close preview"
+        >×</button>
+        <img class="tada-cust__popup-img" data-popup-img alt="" loading="lazy" width="300" height="300">
+        <div class="tada-cust__popup-label" data-popup-label></div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="tada-cust__cta" id="tada-cust-open">
+    <span>{{ block.settings.button_label | default: 'PLACE YOUR ORDER' | escape }}</span>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <div class="tada-cust__trust">
+    <span>✓ {{ block.settings.feature_1_label | default: 'Durable' | escape }}</span>
+    <span>✓ {{ block.settings.feature_2_label | default: 'Waterproof' | escape }}</span>
+    <span>✓ {{ block.settings.feature_3_label | default: 'Tear Free' | escape }}</span>
+  </div>
+</div>
+
+{%- comment -%} Modal markup is injected by JS into <body> to escape theme stacking contexts. {%- endcomment -%}
+
+{{ 'customizer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'customizer.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Photo Personaliser",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Order button label",
+      "default": "PLACE YOUR ORDER"
+    },
+    {
+      "type": "text",
+      "id": "bundle_key",
+      "label": "Bundle Key / Category",
+      "info": "Enter the key of the bundle/category to show (e.g. name-slip, name-card, bottle, book-cover).",
+      "default": "name-slip"
+    },
+    {
+      "type": "text",
+      "id": "themes_heading",
+      "label": "Themes strip heading",
+      "info": "Use [n] for the max-themes number from app settings.",
+      "default": "Choose Upto [n] Theme"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_label",
+      "label": "Feature 1",
+      "default": "Durable"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_label",
+      "label": "Feature 2",
+      "default": "Waterproof"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_label",
+      "label": "Feature 3",
+      "default": "Tear Free"
+    },
+    {
+      "type": "checkbox",
+      "id": "cart_redirect",
+      "label": "Redirect to cart after adding",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

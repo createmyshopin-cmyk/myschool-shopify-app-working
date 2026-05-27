@@ -1,0 +1,38 @@
+api_version = "2025-07"
+
+[[extensions]]
+name = "TADA Personalisation Summary"
+handle = "checkout-personalisation"
+
+uid = "46da236a-f86b-fcee-a933-d1d5b309755a130f4758"
+
+type = "ui_extension"
+
+# Renders the personalisation properties (Theme, Name, School, Standard,
+# Roll No, Photo, Also Picked) under each cart line, in three surfaces:
+#
+#   1. Checkout order summary (Plus only — Shopify platform restriction).
+#   2. Thank-you page after order placement (works on every plan).
+#   3. Customer account order status page (works on every plan).
+#
+# Non-Plus merchants still see the personalisation everywhere customers
+# actually land post-purchase: thank-you page + order status. The cart
+# drawer and /cart page already render line item properties via the theme,
+# so customers see the data at every step of the journey.
+
+[[extensions.targeting]]
+module = "./src/Checkout.tsx"
+target = "purchase.checkout.cart-line-item.render-after"
+
+[[extensions.targeting]]
+module = "./src/Checkout.tsx"
+target = "purchase.thank-you.cart-line-item.render-after"
+
+[[extensions.targeting]]
+module = "./src/OrderStatus.tsx"
+target = "customer-account.order-status.cart-line-item.render-after"
+
+[extensions.capabilities]
+api_access = false
+network_access = false
+block_progress = false

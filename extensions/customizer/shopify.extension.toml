@@ -1,0 +1,9 @@
+api_version = "2025-01"
+
+[[extensions]]
+name = "TADA Customizer"
+handle = "customizer"
+
+uid = "091e2e17-14d9-e6d3-ba4e-d25911f0d62cbe561afd"
+
+type = "theme"
